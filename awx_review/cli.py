@@ -58,13 +58,13 @@ def summary(job_id: int):
 
     client = AwxClient()
 
+    job = client.job(job_id)
     events = client.job_events(job_id)
-    changes = parse_job_events(events)
 
+    changes = parse_job_events(events)
     result = summarize(changes)
 
-    render_summary(result)
-
+    render_summary(job, result)
 def main():
     app()
 

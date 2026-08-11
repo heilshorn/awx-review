@@ -1,6 +1,51 @@
 from awx_review.model import Change
 from awx_review.summary import summarize
+from awx_review.render.summary import render_summary
 
+from io import StringIO
+
+from rich.console import Console
+
+
+def test_render_summary_includes_job_information(monkeypatch):
+    job = {
+        "id": 85,
+        "name": "Testinstallation",
+        "status": "successful",
+        "started": "2026-08-11T10:00:00Z",
+    }
+
+    summary = summarize(
+        [
+            Change(
+                host="d1",
+                task="install",
+                module="ansible.builtin.package",
+            ),
+        ]
+    )
+
+    output = StringIO()
+    console = Console(
+        file=output,
+        force_terminal=False,
+        color_system=None,
+    )
+
+    monkeypatch.setattr(
+        "awx_review.render.summary.console",
+        console,
+    )
+
+    render_summary(job, summary)
+
+    text = output.getvalue()
+
+    assert "AWX Job 85" in text
+    assert "Testinstallation" in text
+    assert "successful" in text
+    assert "Changes" in text
+    assert "Hosts" in text
 
 def test_summary_counts_changes_and_hosts():
     changes = [

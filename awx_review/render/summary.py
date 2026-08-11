@@ -10,14 +10,22 @@ from awx_review.summary import Summary
 console = Console()
 
 
-def render_summary(summary: Summary) -> None:
+def render_summary(job: dict, summary: Summary) -> None:
     """Render a change summary to the terminal."""
 
     if summary.changes == 0:
         console.print("[green]No changes detected.[/green]")
         return
 
-    console.print()
+    console.print(
+        Panel.fit(
+            f"[bold]AWX Job {job['id']}[/bold]\n\n"
+            f"Name   : {job['name']}\n"
+            f"Status : {job['status']}\n"
+            f"Started: {job['started']}",
+            title="Job",
+        )
+    )
 
     table = Table(title="Change Summary")
 
