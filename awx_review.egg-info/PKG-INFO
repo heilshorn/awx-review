@@ -1,0 +1,8 @@
+Metadata-Version: 2.4
+Name: awx-review
+Version: 0.1.0
+Summary: Review changes from AWX jobs
+Requires-Python: >=3.10
+Requires-Dist: requests>=2.32
+Requires-Dist: rich>=13.9
+Requires-Dist: typer>=0.16

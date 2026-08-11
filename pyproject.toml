@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "awx-review"
+version = "0.1.0"
+description = "Review changes from AWX jobs"
+requires-python = ">=3.10"
+
+dependencies = [
+    "requests>=2.32",
+    "rich>=13.9",
+    "typer>=0.16"
+]
+
+[project.scripts]
+awx-review = "awx_review.cli:main"

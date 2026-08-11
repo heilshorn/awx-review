@@ -1,0 +1,2 @@
+[console_scripts]
+awx-review = awx_review.cli:main
