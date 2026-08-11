@@ -1,8 +1,7 @@
 import json
 from pathlib import Path
 
-from awx_review.parser import parse_job_events
-
+from awx_review.parser import parse_job_events, parse_job_failures
 
 DATA_DIR = Path(__file__).parent / "data"
 
@@ -118,3 +117,33 @@ def test_non_task_event_is_ignored():
     changes = parse_job_events(events)
 
     assert changes == []
+
+def test_parse_job_91_failure():
+    events = load_events("job_91_events.json")
+
+    failures = parse_job_failures(events)
+
+    assert len(failures) == 1
+
+    failure = failures[0]
+
+    assert failure.host == "d2"
+    assert failure.task == "Gathering Facts"
+    assert failure.module == "ansible.builtin.gather_facts"
+    assert failure.task_path == "/runner/project/testinst.yml:2"
+    assert failure.event == "runner_on_unreachable"
+    assert failure.message is not None
+    assert "Invalid/incorrect password" in failure.message
+
+def test_parse_job_failures_ignores_failed_non_failure_events():
+    events = load_events("job_91_events.json")
+
+    failures = parse_job_failures(events)
+
+    assert all(
+        failure.event in {
+            "runner_on_failed",
+            "runner_on_unreachable",
+        }
+        for failure in failures
+    )

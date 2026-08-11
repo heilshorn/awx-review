@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "id": 644,
+      "event": "playbook_on_task_start",
+      "failed": true,
+      "event_data": {
+        "task": "Gathering Facts",
+        "resolved_action": "ansible.builtin.gather_facts",
+        "task_path": "/runner/project/testinst.yml:2"
+      }
+    },
+    {
+      "id": 654,
+      "event": "runner_on_unreachable",
+      "failed": true,
+      "event_data": {
+        "task": "Gathering Facts",
+        "resolved_action": "ansible.builtin.gather_facts",
+        "task_path": "/runner/project/testinst.yml:2",
+        "host": "d2",
+        "res": {
+          "unreachable": true,
+          "msg": "Invalid/incorrect password: Permission denied, please try again.",
+          "changed": false
+        }
+      }
+    },
+    {
+      "id": 661,
+      "event": "playbook_on_stats",
+      "failed": true,
+      "event_data": {}
+    }
+  ]
+}

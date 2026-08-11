@@ -1,4 +1,5 @@
 from __future__ import annotations
+from awx_review.model import Change, Failure
 
 from typing import Any
 
@@ -86,3 +87,34 @@ def parse_job_events(events: list[dict]) -> list[Change]:
         changes.append(change)
 
     return changes
+
+def parse_job_failures(events: list[dict]) -> list[Failure]:
+    """Extract failed and unreachable tasks from AWX job events."""
+
+    failures: list[Failure] = []
+
+    for event in events:
+        event_type = event.get("event")
+
+        if event_type not in {
+            "runner_on_failed",
+            "runner_on_unreachable",
+        }:
+            continue
+
+        data = event.get("event_data", {})
+        res = data.get("res") or {}
+
+        failures.append(
+            Failure(
+                host=data.get("host", ""),
+                task=data.get("task", ""),
+                module=data.get("resolved_action"),
+                role=data.get("role"),
+                task_path=data.get("task_path"),
+                event=event_type,
+                message=res.get("msg"),
+            )
+        )
+
+    return failures

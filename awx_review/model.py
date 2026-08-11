@@ -20,3 +20,15 @@ class Change:
 
     module_args: dict[str, Any] | None = None
     diff: Any = None
+
+@dataclass(slots=True)
+class Failure:
+    """Represents a failed or unreachable AWX task."""
+
+    host: str
+    task: str
+    module: str | None = None
+    role: str | None = None
+    task_path: str | None = None
+    event: str | None = None
+    message: str | None = None

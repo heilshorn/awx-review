@@ -6,3 +6,7 @@ Requires-Python: >=3.10
 Requires-Dist: requests>=2.32
 Requires-Dist: rich>=13.9
 Requires-Dist: typer>=0.16
+Provides-Extra: dev
+Requires-Dist: pytest>=8.4; extra == "dev"
+Requires-Dist: pytest-cov>=6.0; extra == "dev"
+Requires-Dist: ruff>=0.12; extra == "dev"
