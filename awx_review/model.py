@@ -18,4 +18,5 @@ class Change:
     path: str | None = None
     task_path: str | None = None
 
+    module_args: dict[str, Any] | None = None
     diff: Any = None

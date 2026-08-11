@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from rich.console import Console
 from rich.panel import Panel
+from rich.pretty import Pretty
 
 from awx_review.model import Change
+
 
 console = Console()
 
@@ -16,45 +18,57 @@ def render(changes: list[Change]) -> None:
         return
 
     for change in changes:
-
         console.print()
 
         console.print(
             Panel.fit(
                 f"[bold]{change.task}[/bold]\n\n"
-                f"Host   : {change.host}\n"
-                f"Role   : {change.role or '-'}\n"
-                f"Module : {change.module}\n"
+                f"Host      : {change.host}\n"
+                f"Role      : {change.role or '-'}\n"
+                f"Module    : {change.module}\n"
                 f"Task file : {change.task_path or '-'}\n"
                 f"Target    : {change.path or '-'}",
-                title="Change",
+                title=f"[{change.host}]",
             )
         )
 
         _render_diff(change.diff)
 
 
-def _render_diff(diff):
+def _render_diff(diff) -> None:
+    """Render an Ansible diff/result."""
 
     if not diff:
         return
 
-    #
-    # before/after dictionary
-    #
+    if isinstance(diff, dict) and "prepared" in diff:
+        _render_text(diff["prepared"])
+        return
+
     if (
         isinstance(diff, dict)
         and "before" in diff
         and "after" in diff
-        and isinstance(diff["before"], dict)
-        and isinstance(diff["after"], dict)
     ):
+        _render_before_after(diff)
+        return
 
-        before = diff["before"]
-        after = diff["after"]
+    if isinstance(diff, str):
+        _render_text(diff)
+        return
 
+    if isinstance(diff, dict):
+        console.print(Pretty(diff))
+        return
+
+    console.print(Pretty(diff))
+
+def _render_before_after(diff: dict) -> None:
+    before = diff.get("before")
+    after = diff.get("after")
+
+    if isinstance(before, dict) and isinstance(after, dict):
         for key in sorted(set(before) | set(after)):
-
             old = before.get(key)
             new = after.get(key)
 
@@ -66,22 +80,15 @@ def _render_diff(diff):
 
         return
 
-    #
-    # unified diff (template, copy, ...)
-    #
-    if isinstance(diff, str):
+    console.print("[red]-[/red]", before)
+    console.print("[green]+[/green]", after)
 
-        for line in diff.splitlines():
 
-            if line.startswith("+"):
-                console.print(f"[green]{line}[/green]")
-
-            elif line.startswith("-"):
-                console.print(f"[red]{line}[/red]")
-
-            else:
-                console.print(line)
-
-        return
-
-    console.print(diff)
+def _render_text(text: str) -> None:
+    for line in text.splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            console.print(f"[green]{line}[/green]")
+        elif line.startswith("-") and not line.startswith("---"):
+            console.print(f"[red]{line}[/red]")
+        else:
+            console.print(line)
