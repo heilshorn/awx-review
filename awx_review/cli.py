@@ -4,6 +4,9 @@ from awx_review.api import AwxClient
 from awx_review.parser import parse_job_events
 from awx_review.render.terminal import render
 from requests import HTTPError
+from awx_review.summary import summarize
+from awx_review.render.summary import render_summary
+
 app = typer.Typer()
 
 
@@ -49,6 +52,18 @@ def changes(job_id: int):
 
     render(changes)
 
+@app.command()
+def summary(job_id: int):
+    """Show a summary of changes in an AWX job."""
+
+    client = AwxClient()
+
+    events = client.job_events(job_id)
+    changes = parse_job_events(events)
+
+    result = summarize(changes)
+
+    render_summary(result)
 
 def main():
     app()
