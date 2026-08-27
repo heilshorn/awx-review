@@ -8,4 +8,4 @@ awx-review events Jobnr
 awx-review summary Jobnr
 
 Vorraussetzung ist, dass awxkit installiert ist, also Befehle wie awx ping, awx config, müssen funktionieren.
-Nach dem Klonen des Repos in den Ordner awx-review gehen und dort eingeben: pip install - .
+Nach dem Klonen des Repos in den Ordner awx-review gehen und dort eingeben: pip install .
