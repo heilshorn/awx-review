@@ -5,6 +5,7 @@ awx_review/api.py
 awx_review/cli.py
 awx_review/model.py
 awx_review/parser.py
+awx_review/summary.py
 awx_review.egg-info/PKG-INFO
 awx_review.egg-info/SOURCES.txt
 awx_review.egg-info/dependency_links.txt
@@ -12,4 +13,8 @@ awx_review.egg-info/entry_points.txt
 awx_review.egg-info/requires.txt
 awx_review.egg-info/top_level.txt
 awx_review/render/__init__.py
+awx_review/render/summary.py
 awx_review/render/terminal.py
+tests/test_parser.py
+tests/test_summary.py
+tests/test_terminal.py
